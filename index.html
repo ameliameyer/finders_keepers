@@ -155,8 +155,8 @@ const actions=el('div',null,'actions');actions.append(button('Edit',()=>edit($('
 if(!visible.length)root.append(el('p','No matching applications.'));renderLearningAnalytics()}
 for(const id of ['filterStatus','filterWF','filterSalary','filterFit','sortJobs','jobSearch'])$(id).addEventListener('input',()=>{jobPage=0;renderJobs()});$('jobPrev').onclick=()=>{jobPage=Math.max(0,jobPage-1);renderJobs()};$('jobNext').onclick=()=>{jobPage++;renderJobs()};
 
-const defaultJobChat="https://chatgpt.com/g/g-p-6b00c39abb5481918d0ea6ac90c0a0e6-ganj/c/6b16dd06-f36c-83e8-8c11-375a1dbd8f66";
-function jobChatKey(){return 'findersKeepers.jobChat.v3.'+uid}
+const defaultJobChat="https://chatgpt.com/g/g-p-6b00c39abb5481918d0ea6ac90c0a0e6-ganj/c/6b2046f7-f450-83e8-8e25-b6f1b33d7ee9";
+function jobChatKey(){return 'findersKeepers.jobChat.v4.'+uid}
 function validChatLink(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='chatgpt.com'&&/^\/(?:c\/|g\/)/.test(u.pathname)?u.href:null}catch{return null}}
 
 $('openJobChat').onclick=()=>{if(!uid)return;const link=validChatLink(localStorage.getItem(jobChatKey())||'');window.open(link||defaultJobChat,'_blank','noopener,noreferrer')};
