@@ -10,6 +10,12 @@ body{background:#f4f4f4;color:#1a222c;font-family:Montserrat,system-ui,sans-seri
 .interview-panel .network-event:before{background:#8099b4}
 .interview-panel .network-event p{margin:5px 0}
 .interview-panel .network-event .actions{margin-top:8px}
+.interview-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.interview-summary-info{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.interview-details-toggle{flex:0 0 auto;white-space:nowrap}
+.interview-details{margin-top:10px;padding-top:10px;border-top:1px solid #dce5ee}
+.interview-panel .network-event{padding-bottom:10px}
+
 .interview-panel .network-event .secondary,.interview-queue-row .secondary{font-size:.8rem;padding:7px 10px}
 .interview-queue-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e1e6ec}
 .interview-queue-row:last-child{border-bottom:0;padding-bottom:0}
@@ -282,14 +288,20 @@ function interviewPanel(j){
   const list=el('div',null,'network-timeline');
   for(const x of entries){
     const row=el('div',null,'network-event');
-    row.append(el('strong',x.type||'Interview'),el('small',[interactionStamp(x),x.status,x.duration?x.duration+' min':''].filter(Boolean).join(' · ')));
-    field(row,'Interviewer(s)',x.interviewers);
+    const summary=el('div',null,'interview-summary'),info=el('div',null,'interview-summary-info');
+    info.append(el('strong',x.type||'Interview'),el('small',[interactionStamp(x),x.status,x.duration?x.duration+' min':''].filter(Boolean).join(' · ')));
+    if(x.interviewers)info.append(el('small',x.interviewers));
+    const details=el('div',null,'interview-details');details.hidden=true;
+    const toggle=button('View details',()=>{details.hidden=!details.hidden;toggle.textContent=details.hidden?'View details':'Hide details';toggle.setAttribute('aria-expanded',String(!details.hidden))});
+    toggle.className='secondary interview-details-toggle';toggle.type='button';toggle.setAttribute('aria-expanded','false');
+    summary.append(info,toggle);row.append(summary,details);
+    field(details,'Interviewer(s)',x.interviewers);
     const linked=contacts.find(c=>c.id===x.contactId);
-    if(x.contactId)field(row,'Networking contact',linked?interviewContactLabel(linked):(x.contactName||'Unavailable contact'));
-    for(const [label,value] of [['Questions / responses',x.questions],['Notes / impressions',x.notes],['Compensation / benefits',x.compensation],['Next steps',x.nextSteps],['Follow-up',x.followUpDate?interactionStamp({date:x.followUpDate,time:x.followUpTime}):'']])field(row,label,value);
+    if(x.contactId)field(details,'Networking contact',linked?interviewContactLabel(linked):(x.contactName||'Unavailable contact'));
+    for(const [label,value] of [['Questions / responses',x.questions],['Notes / impressions',x.notes],['Compensation / benefits',x.compensation],['Next steps',x.nextSteps],['Follow-up',x.followUpDate?interactionStamp({date:x.followUpDate,time:x.followUpTime}):'']])field(details,label,value);
     const actions=el('div',null,'actions');actions.append(button('Edit interview',()=>openInterviewEditor(j,x)));
     if(linked)actions.append(button('View contact',()=>openContact(linked)));
-    actions.append(button('Delete interview',()=>removeInterview(j,x)));row.append(actions);list.append(row);
+    actions.append(button('Delete interview',()=>removeInterview(j,x)));details.append(actions);list.append(row);
   }
   box.append(list);return box;
 }
